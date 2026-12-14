@@ -1,28 +1,29 @@
 
+
 import os
 import requests
 from dotenv import load_dotenv
 
 load_dotenv()
 
-API_BASE_URL = os.getenv("FOOTBALL_API_BASE_URL")
-API_KEY = os.getenv("FOOTBALL_API_KEY")
+API_BASE_URL = "https://api.pitchapi.dev/v1"
+API_KEY = os.getenv("PITCHAPI_API_KEY")
 
 
 def fetch_data(endpoint, params=None, headers=None):
-    """
-    Fetch football data from the configured API provider.
-    """
-
-    if not API_BASE_URL:
-        raise ValueError("Football API base URL is not configured.")
+    """Fetch football data from PitchAPI."""
 
     if not API_KEY:
-        raise ValueError("Football API key is not configured.")
+        raise ValueError("PitchAPI API key is not configured.")
 
-    url = f"{API_BASE_URL.rstrip('/')}/{endpoint.lstrip('/')}"
+    url = f"{API_BASE_URL}/{endpoint.lstrip('/')}"
 
-    request_headers = headers or {}
+    request_headers = {
+        "X-API-KEY": API_KEY
+    }
+
+    if headers:
+        request_headers.update(headers)
 
     response = requests.get(
         url,
@@ -37,8 +38,8 @@ def fetch_data(endpoint, params=None, headers=None):
 
 
 def test_api_connection():
-    """
-    Check whether API configuration is available.
-    """
+    """Test the PitchAPI connection."""
 
-    return bool(API_BASE_URL and API_KEY)
+    data = fetch_data("leagues")
+
+    return "data" in data
