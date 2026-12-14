@@ -40,6 +40,16 @@ def fetch_data(endpoint, params=None, headers=None):
 def test_api_connection():
     """Test the PitchAPI connection."""
 
-    data = fetch_data("leagues")
+    try:
+        data = fetch_data("leagues")
+        return {
+            "connected": True,
+            "message": "PitchAPI connection successful.",
+            "records_found": len(data.get("data", []))
+        }
 
-    return "data" in data
+    except Exception as error:
+        return {
+            "connected": False,
+            "message": str(error)
+        }
